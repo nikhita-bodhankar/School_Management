@@ -1,0 +1,28 @@
+﻿<h3>Add Homework / Event</h3>
+
+
+<form id="eventForm">
+    <input type="text" name="Title" placeholder="Title" />
+    <input type="date" name="EventDate" />
+    <input type="time" name="StartTime" />
+    <input type="time" name="EndTime" />
+    <select name="ClassId">
+        <option value="1">Class 1</option>
+        <option value="2">Class 2</option>
+    </select>
+    <select name="EventType">
+        <option>Homework</option>
+        <option>Event</option>
+    </select>
+    <button type="submit">Save</button>
+</form>
+
+
+<script>
+    $('#eventForm').submit(function(e){
+    e.preventDefault();
+    $.post('/Admin/AddEvent', $(this).serialize(), function(){
+    alert('Saved');
+    });
+    });
+</script>

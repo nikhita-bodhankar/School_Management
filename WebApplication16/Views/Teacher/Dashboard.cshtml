@@ -1,0 +1,48 @@
+﻿@{
+    ViewData["Title"] = "Teacher Dashboard";
+}
+
+<h3>Class: @ViewBag.ClassName</h3>
+
+<h4>Add Homework</h4>
+
+<form id="hwForm">
+    <input type="hidden" name="ClassId" value="@ViewBag.ClassId" />
+
+    <input type="text" name="Title" placeholder="Homework Title" required />
+
+    <textarea name="Description"
+              placeholder="Homework description / instructions"
+              required></textarea>
+
+    <input type="date" name="EventDate" required />
+    <input type="time" name="StartTime" required />
+    <input type="time" name="EndTime" required />
+
+    <button type="submit">Assign Homework</button>
+</form>
+
+
+<div id="msg"></div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+    $('#hwForm').submit(function (e) {
+        e.preventDefault();
+
+        $.ajax({
+            url: '/Teacher/AddHomework',
+            type: 'POST',
+            data: $(this).serialize(),
+            success: function (res) {
+                if (res.success) {
+                    $('#msg').html('<span style="color:green;">✔ Homework assigned</span>');
+                    $('#hwForm')[0].reset();
+                } else {
+                    $('#msg').html('<span style="color:red;">' + res.message + '</span>');
+                }
+            }
+        });
+    });
+</script>

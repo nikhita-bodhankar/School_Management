@@ -1,0 +1,23 @@
+﻿@{
+    ViewData["Title"] = "Login";
+}
+
+<h2>Login</h2>
+
+<form method="post" style="max-width:400px;margin:auto;">
+    <div>
+        <label>Email</label>
+        <input type="email" name="email" required class="form-control" />
+    </div>
+    <div>
+        <label>Password</label>
+        <input type="password" name="password" required class="form-control" />
+    </div>
+    <br />
+    <button type="submit" class="btn btn-primary">Login</button>
+</form>
+
+@if (ViewBag.Error != null)
+{
+    <p style="color:red;margin-top:10px;">@ViewBag.Error</p>
+}

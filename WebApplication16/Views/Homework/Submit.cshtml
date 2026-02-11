@@ -1,0 +1,32 @@
+﻿<form id="hwForm" enctype="multipart/form-data">
+    <input type="hidden" name="EventId" value="@ViewBag.EventId" />
+
+    <input type="hidden" name="StudentId" value="1" />
+
+
+<textarea name="TextAnswer" placeholder="Enter homework"></textarea>
+    <input type="file" name="Images" multiple />
+
+
+    <button type="submit">Submit</button>
+</form>
+
+
+<script>
+    $('#hwForm').submit(function (e) {
+    e.preventDefault();
+    var data = new FormData(this);
+
+
+    $.ajax({
+    url: '/Homework/Submit',
+    type: 'POST',
+    data: data,
+    contentType: false,
+    processData: false,
+    success: function (res) {
+    alert('✔ Homework submitted successfully');
+    }
+    });
+    });
+</script>

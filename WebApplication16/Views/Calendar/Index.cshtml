@@ -1,0 +1,166 @@
+﻿@{
+    ViewData["Title"] = "My Calendar";
+    Layout = "_Layout";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<style>
+    #calendar {
+        max-width: 100%;
+        margin: 20px auto;
+        background: #fff;
+        padding: 15px;
+        border-radius: 8px;
+    }
+
+    .fc-event-title {
+        font-size: 13px;
+        white-space: normal;
+    }
+
+    .hw-done {
+        color: green;
+        font-weight: bold;
+    }
+
+    .hw-pending {
+        color: red;
+        font-weight: bold;
+    }
+
+    /* Modal */
+    .modal-bg {
+        display: none;
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: rgba(0,0,0,.6);
+        z-index: 999;
+    }
+
+    .modal-box {
+        background: #fff;
+        width: 95%;
+        max-width: 500px;
+        margin: 80px auto;
+        padding: 20px;
+        border-radius: 8px;
+    }
+
+    .modal-box textarea {
+        width: 100%;
+        height: 80px;
+    }
+</style>
+
+<h2>📅 My Homework Calendar</h2>
+<div id="calendar"></div>
+
+<!-- Homework Submission Modal -->
+<div class="modal-bg" id="hwModal">
+    <div class="modal-box">
+        <h4 id="hwTitle"></h4>
+
+        <form id="hwForm" enctype="multipart/form-data">
+            <input type="hidden" name="EventId" id="eventId" />
+            <input type="hidden" name="StudentId" value="1" />
+
+            <label>Homework Answer</label>
+            <textarea name="TextAnswer" required></textarea>
+
+            <label>Upload Images</label>
+            <input type="file" name="Images" multiple accept="image/*" />
+
+            <br /><br />
+            <button type="submit">Submit Homework</button>
+            <button type="button" onclick="closeModal()">Cancel</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    var calendar;
+
+    document.addEventListener('DOMContentLoaded', function () {
+
+        calendar = new FullCalendar.Calendar(document.getElementById('calendar'), {
+            initialView: 'dayGridWeek',
+            headerToolbar: {
+                left: 'prev,next today',
+                center: 'title',
+                right: 'dayGridMonth,timeGridWeek,timeGridDay'
+            },
+            events: function (info, successCallback) {
+
+                $.get('/Calendar/GetStudentEvents',
+                    { classId: 1, studentId: 1 },
+                    function (data) {
+
+                        var events = data.map(x => ({
+                            id: x.eventId,
+                            title: x.title + (x.submitted ? ' ✔' : ''),
+                            start: x.eventDate,
+                            backgroundColor: x.submitted ? '#28a745' : '#dc3545',
+                            borderColor: x.submitted ? '#28a745' : '#dc3545',
+                            extendedProps: {
+                                submitted: x.submitted
+                            }
+                        }));
+
+                        successCallback(events);
+                    });
+            },
+
+            eventClick: function (info) {
+
+                if (info.event.extendedProps.submitted) {
+                    alert('✔ Homework already submitted');
+                    return;
+                }
+
+                $('#eventId').val(info.event.id);
+                $('#hwTitle').text(info.event.title.replace(' ✔',''));
+
+                openModal();
+            }
+        });
+
+        calendar.render();
+    });
+
+    // Submit Homework (AJAX)
+    $('#hwForm').submit(function (e) {
+        e.preventDefault();
+
+        var formData = new FormData(this);
+
+        $.ajax({
+            url: '/Homework/Submit',
+            type: 'POST',
+            data: formData,
+            contentType: false,
+            processData: false,
+            success: function (res) {
+                if (res.success) {
+                    alert('✔ Homework submitted successfully');
+                    closeModal();
+                    calendar.refetchEvents();
+                } else {
+                    alert(res.message);
+                }
+            }
+        });
+    });
+
+    function openModal() {
+        $('#hwModal').fadeIn();
+    }
+
+    function closeModal() {
+        $('#hwModal').fadeOut();
+        $('#hwForm')[0].reset();
+    }
+</script>
